@@ -1,0 +1,6 @@
+# nunca versionar dados em texto puro nem senhas
+*.csv
+*.xlsx
+*.parquet
+logins_*.txt
+__pycache__/

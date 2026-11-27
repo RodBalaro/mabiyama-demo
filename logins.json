@@ -1,0 +1,25 @@
+{
+ "iteracoes": 310000,
+ "logins": [
+  {
+   "usuario": "maria@mabiyama.com.br",
+   "sal": "mF5myXZrDO4fDl0wmSqtnA==",
+   "chave": "jj7ZOIxD8VCDgxVzI5vVm3JGENuCSsvdBXuvFODAuQZnWT8ppqSwxFloyyt0OmTzBJbIAYj87GxpLKhV"
+  },
+  {
+   "usuario": "beatriz@mabiyama.com.br",
+   "sal": "A+zTwT10Q08RAXl9yOkPhg==",
+   "chave": "Gzr++QX4LHtv5HUvvxLLYX8AMViVi3VR6jxg8yrFMtG1Ou3+XwcfXgwN6OyizooHdQMiBFt+y50KLMq8"
+  },
+  {
+   "usuario": "lucas@mabiyama.com.br",
+   "sal": "9sWXfaZVJmZJVT/egqKtGg==",
+   "chave": "Te73+MN8ErPgHPAOStnmcIfbJ5k8OBNgRvGbK5HuZ7k7N+UfGCfAMNnwMP/OejkPintYt5vWHtMiai9i"
+  },
+  {
+   "usuario": "teste@mabiyama.com.br",
+   "sal": "uwDZ6fBSZg/q/ug9vSwLsg==",
+   "chave": "hVprJwO8NcSlxFAm7CFq4Z8dkt/si5pP09RqclghXPJPL1GZ9An/QFugcAbvT88a+x8/mv+qpLDB5eZp"
+  }
+ ]
+}

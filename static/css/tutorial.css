@@ -1,0 +1,109 @@
+/* Tutorial guiado por aba (js/tutorial.js). Tokens do design system (design-system/mabiyama/MASTER.md).
+   Sem backdrop-filter nem blur: o véu é a sombra do recorte, para não derrubar os quadros/s das cenas 3D. */
+
+/* ---------------------------------------------------------------- botão "Tutorial" */
+.titulo-pagina.com-tutorial { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+.titulo-pagina.com-tutorial > h1, .titulo-pagina.com-tutorial > .sub { grid-column: 1; }
+.titulo-pagina.com-tutorial > .botao-tutorial { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+/* Início: no cabeçalho de vidro, ao lado do tema */
+.gemeo .gemeo-tutorial {
+  height: 44px; padding: 0 16px 0 13px; border-radius: 999px; display: inline-flex; align-items: center; gap: 7px;
+  font: 600 13px var(--fonte-texto); color: var(--vidro-texto); cursor: pointer;
+  transition: translate var(--t-rapido) var(--ease-saida), border-color var(--t-rapido);
+}
+.gemeo .gemeo-tutorial svg { width: 18px; height: 18px; flex: none; }
+.gemeo .gemeo-tutorial:hover { translate: 0 -1px; border-color: color-mix(in srgb, var(--laranja) 60%, transparent); }
+@media (max-width: 1100px) {   /* Início estreita: só o ícone, como os outros botões do cabeçalho */
+  .gemeo .gemeo-tutorial { width: 44px; padding: 0; justify-content: center; }
+  .gemeo .gemeo-tutorial span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* folga no fim da página só com o tutorial aberto (js): até a última parte sobe acima do guia */
+body.tut-folga::after { content: ""; display: block; height: 70vh; }
+
+/* ---------------------------------------------------------------- camada do tutorial */
+.tut { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.tut-bloqueio { position: absolute; inset: 0; pointer-events: auto; }
+/* recorte: a sombra enorme escurece o resto da tela; o contorno marca a parte explicada */
+.tut-recorte {
+  position: fixed; left: 0; top: 0; width: 0; height: 0; border-radius: 12px; will-change: transform;
+  border: 2px solid var(--laranja);
+  box-shadow: 0 0 0 9999px color-mix(in srgb, var(--marinho-fundo) 62%, transparent);
+  opacity: 0; transition: opacity var(--t-medio) var(--ease-saida);
+}
+.tut.aberto .tut-recorte { opacity: 1; }
+.tut-recorte.anima { transition: opacity var(--t-medio) var(--ease-saida), transform .38s var(--ease-saida), width .38s var(--ease-saida), height .38s var(--ease-saida); }
+/* sem parte para mostrar (fora da tela): só o véu, sem contorno */
+.tut-recorte.vazio { border-color: transparent; transform: translate(50vw, 50vh) !important; width: 0 !important; height: 0 !important; }
+:root[data-theme="dark"] .tut-recorte { box-shadow: 0 0 0 9999px color-mix(in srgb, #01040c 70%, transparent); }
+
+/* guia: cortado na cintura, com a base reta encostada na borda de baixo; altura fixa, largura da pose (js).
+   Nunca espelhado (o crachá tem o nome escrito). O balanço da entrada é pequeno para a base não descolar. */
+.tut-guia { position: fixed; bottom: 0; transform-origin: 50% 100%; opacity: 0;
+  transition: opacity var(--t-medio) var(--ease-saida), height .3s var(--ease-saida), width .3s var(--ease-saida); }   /* guia normal ↔ compacto */
+.tut.aberto .tut-guia { opacity: 1; }
+.tut-guia img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .28)); }
+.tut-guia.sem-imagem img { visibility: hidden; }
+.tut-guia.entra { animation: tut-entra-esq .62s var(--ease-saida) both; }
+.tut.lado-dir .tut-guia.entra { animation-name: tut-entra-dir; }
+.tut.trocando .tut-guia { transition: transform .2s ease-in, opacity .2s ease-in; opacity: 0; }
+.tut.trocando.lado-esq .tut-guia { transform: translateX(-110%) rotate(-5deg); }
+.tut.trocando.lado-dir .tut-guia { transform: translateX(110%) rotate(5deg); }
+@keyframes tut-entra-esq {
+  0% { transform: translateX(-115%) rotate(-3deg); }
+  58% { transform: translateX(3%) rotate(1.5deg); }
+  80% { transform: translateX(-1%) rotate(-.6deg); }
+  100% { transform: none; }
+}
+@keyframes tut-entra-dir {
+  0% { transform: translateX(115%) rotate(3deg); }
+  58% { transform: translateX(-3%) rotate(-1.5deg); }
+  80% { transform: translateX(1%) rotate(.6deg); }
+  100% { transform: none; }
+}
+
+/* balão de fala ao lado da cabeça do guia, com a ponta apontando para ele */
+.tut-balao {
+  position: fixed; pointer-events: auto; box-sizing: border-box;
+  background: var(--cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 14px;
+  box-shadow: var(--sombra-modal); padding: 14px 16px 12px;
+  opacity: 0; transition: opacity var(--t-medio) var(--ease-saida);
+}
+.tut.aberto .tut-balao { opacity: 1; }
+.tut.trocando .tut-balao { opacity: 0; transition-duration: .18s; }
+.tut-balao::before {   /* ponta: quadrado girado com a borda do balão */
+  content: ""; position: absolute; width: 16px; height: 16px; background: var(--cartao);
+  border: 1px solid var(--borda); rotate: 45deg;
+}
+.tut.lado-esq .tut-balao::before { left: -9px; top: var(--cauda, 40px); border-top-color: transparent; border-right-color: transparent; }
+.tut.lado-dir .tut-balao::before { right: -9px; top: var(--cauda, 40px); border-bottom-color: transparent; border-left-color: transparent; }
+.tut-balao.troca .tut-texto { animation: tut-texto .28s var(--ease-saida); }
+@keyframes tut-texto { from { opacity: 0; translate: 0 4px; } }
+
+.tut-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.tut-cab b { font: 600 15px var(--fonte-titulo); color: var(--titulo); }
+.tut-conta { font-size: 12px; color: var(--texto-3); white-space: nowrap; }
+.tut-texto { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--texto); }
+.tut-botoes { display: flex; align-items: center; gap: 8px; }
+.tut-botoes .tut-voltar { margin-left: auto; }
+.tut-pular {
+  font: 600 13px var(--fonte-texto); color: var(--texto-2); background: none; border: 0; padding: 7px 4px; min-height: 34px;
+  cursor: pointer; border-radius: 6px;
+}
+.tut-pular:hover { color: var(--texto); text-decoration: underline; }
+
+.tut.fechando { pointer-events: none; }
+.tut.fechando > * { opacity: 0 !important; transition: opacity .18s ease-in !important; }
+
+/* tela estreita: guia menor no canto e o balão desce até a borda de baixo, ao lado dele */
+.tut.estreita .tut-balao { padding: 11px 12px 9px; border-radius: 12px; }
+.tut.estreita .tut-texto { font-size: 13.5px; margin-bottom: 8px; }
+.tut.estreita .tut-botoes { gap: 6px; }
+.tut.estreita .tut-botoes .botao { min-height: 44px; padding: 7px 10px; }
+.tut.estreita .tut-pular { min-height: 44px; padding: 7px 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tut-guia.entra, .tut-balao.troca .tut-texto { animation: none; }
+  .tut-recorte.anima, .tut.trocando .tut-guia { transition: none; }
+  .tut.trocando.lado-esq .tut-guia, .tut.trocando.lado-dir .tut-guia { transform: none; }
+}

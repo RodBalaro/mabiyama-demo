@@ -1,0 +1,72 @@
+/* Transição do login para a Início, "Briefing da frota" (js/briefing.js). Uma camada fixa por cima de tudo: véu
+   marinho, saudação, a grade de pontos das máquinas e os quatro números do dia. As medidas seguem o palco de
+   1917 × 1032 px da referência (interface/referencias/referencia_transicao_briefing_frota.html), escaladas pela
+   janela com --u (1 px do palco). Tokens --briefing-* em css/estilo.css: iguais nos dois temas.
+   Todo elemento começa invisível; quem aparece e se move são as animações (Web Animations API). */
+
+.briefing {
+  --u: min(calc(100vw / 1917), calc(100vh / 1032));
+  position: fixed; inset: 0; z-index: 1000; cursor: default; overflow: hidden;
+  color: var(--briefing-texto); font-family: var(--fonte-texto); user-select: none;
+}
+.briefing-veu {
+  position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse 80% 75% at 50% 48%, var(--briefing-veu), var(--briefing-veu-borda));
+}
+.briefing-palco {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-bottom: calc(40 * var(--u)); text-align: center;
+}
+.briefing-palco > * { margin: 0; opacity: 0; }
+.briefing-ola { font: 600 calc(64 * var(--u))/1.1 var(--fonte-titulo); letter-spacing: -.01em; }
+.briefing-sub { margin-top: calc(26 * var(--u)); font-size: calc(24 * var(--u)); color: var(--briefing-texto-2); }
+.briefing-sub b { color: var(--briefing-texto); font-weight: 600; }
+
+/* indicador discreto enquanto a API (ou a planta) demora */
+.briefing-espera { display: flex; gap: calc(10 * var(--u)); height: calc(10 * var(--u)); margin-top: calc(22 * var(--u)); }
+.briefing-espera i {
+  width: calc(10 * var(--u)); height: calc(10 * var(--u)); border-radius: 50%; background: var(--briefing-texto-2);
+  animation: briefing-espera 1.2s ease-in-out infinite both;
+}
+.briefing-espera i:nth-child(2) { animation-delay: .15s; } .briefing-espera i:nth-child(3) { animation-delay: .3s; }
+@keyframes briefing-espera { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+
+/* grade das máquinas (ordem: linha de produção, depois id), sem rótulo de linha */
+.briefing-frota {
+  opacity: 1; margin-top: calc(36 * var(--u));
+  display: grid; grid-template-columns: repeat(var(--colunas, 23), calc(28 * var(--u))); gap: calc(18 * var(--u));
+}
+.briefing-ponto {
+  position: relative; display: block; width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-radius: 50%;
+  background: var(--briefing-ponto); opacity: 0; will-change: transform, opacity;
+}
+/* cor do risco por cima do ponto: anima só a opacidade */
+.briefing-ponto > i { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+.briefing-ponto > i.alto { background: var(--critico); box-shadow: 0 0 calc(16 * var(--u)) var(--critico); }
+.briefing-ponto > i.medio { background: var(--atencao); box-shadow: 0 0 calc(16 * var(--u)) var(--atencao); }
+.briefing-legenda { margin-top: calc(38 * var(--u)); font-size: calc(23 * var(--u)); color: var(--briefing-texto-2); }
+
+/* os quatro números do dia (mesmos valores do painel Visão do dia) */
+.briefing-kpis { opacity: 1; margin-top: calc(70 * var(--u)); display: flex; justify-content: center; gap: calc(30 * var(--u)); }
+.briefing-kpi { width: calc(360 * var(--u)); opacity: 0; will-change: transform, opacity; }
+.briefing-kpi b { display: block; white-space: nowrap; font: 600 calc(84 * var(--u))/1 var(--fonte-titulo); letter-spacing: -.02em; }
+.briefing-kpi span { display: block; margin-top: calc(14 * var(--u)); font-size: calc(21 * var(--u)); color: var(--briefing-texto-2); }
+.briefing-kpi small { display: block; margin-top: calc(4 * var(--u)); font-size: max(12px, calc(15 * var(--u))); opacity: .85; }
+
+/* botão Entrar carregando */
+.briefing-giro {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; opacity: 0; pointer-events: none;
+}
+
+/* durante a transição: a coluna da direita não rola (os painéis entram deslocados para fora dela) e os painéis não
+   fazem a entrada própria da Início (ela deslocaria a medida da área livre que enquadra a planta) */
+html.em-briefing .gemeo-direita { overflow: visible; }
+html.em-briefing .gemeo-topo, html.em-briefing .gemeo-direita > *, html.em-briefing .gemeo-baixo > *,
+html.em-briefing .gemeo-camadas, html.em-briefing .gemeo-legenda, html.em-briefing .gemeo-vista,
+.gemeo.sem-entrada .gemeo-topo, .gemeo.sem-entrada .gemeo-direita > *, .gemeo.sem-entrada .gemeo-baixo > *,
+.gemeo.sem-entrada .gemeo-camadas, .gemeo.sem-entrada .gemeo-legenda, .gemeo.sem-entrada .gemeo-vista { animation: none; }
+/* por baixo do véu fechado a Início fica invisível (layout sim, pintura não): sem isso a GPU passava ~40% da grade
+   rasterizando painéis, gráficos e pílulas que ninguém via. 900 ms antes da saída o briefing.js mostra um bloco por
+   quadro (visibility inline), ainda sob o véu, com camada própria nos painéis que vão entrar */
+html.em-briefing .gemeo > :not(.gemeo-mapa), html.em-briefing .menu-trilho, html.em-briefing .fabrica-rotulos { visibility: hidden; }

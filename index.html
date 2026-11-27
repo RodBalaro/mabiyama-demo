@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MaBiYama · Manutenção Preditiva</title>
+  <link rel="icon" href="./static/logo_mabiyama.png">
+  <!-- bibliotecas e fontes servidas do próprio app (static/vendor/), nas mesmas versões do CDN: funciona sem internet -->
+  <link rel="stylesheet" href="./static/vendor/fontes/fontes.css">
+  <link rel="stylesheet" href="./static/css/estilo.css?v=6ed6571974">
+  <link rel="stylesheet" href="./static/css/login.css?v=6ed6571974">
+  <link rel="stylesheet" href="./static/css/inicio.css?v=6ed6571974">
+  <link rel="stylesheet" href="./static/css/briefing.css?v=6ed6571974">
+  <link rel="stylesheet" href="./static/css/tutorial.css?v=6ed6571974">
+  <!-- Chart.js 4.4.1 (static/vendor/chartjs). defer: não segura o primeiro desenho da página (o login nem usa gráfico); roda antes do DOMContentLoaded, que é quando as telas começam -->
+  <script defer src="./static/vendor/chartjs/chart.umd.min.js"></script>
+  <!-- Three.js 0.160.0 (static/vendor/three); só é baixado por import() nas telas com cena 3D (js/cena3d.js) -->
+  <script type="importmap">
+    { "imports": {
+        "three": "./static/vendor/three/three.module.js",
+        "three/addons/": "./static/vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+<div class="app" id="app">
+  <button class="pular" id="pular" type="button">Pular para o conteúdo</button>
+  <!-- menu único (todas as telas, inclusive a Início): trilho de ícones; o nome aparece no hover/foco -->
+  <nav class="menu-trilho" id="menu" aria-label="Telas">
+    <a href="#/inicio" data-rota="inicio" data-nome="Início" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>
+    <a href="#/visao" data-rota="visao" data-nome="Visão Geral" aria-label="Visão Geral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></a>
+    <a href="#/maquinas" data-rota="maquinas" data-nome="Máquinas" aria-label="Máquinas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="13" rx="2"/><path d="M6 7V4h12v3M7 12h4M7 16h10"/></svg></a>
+    <a href="#/pecas" data-rota="pecas" data-nome="Peças" aria-label="Peças"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></a>
+    <a href="#/plano" data-rota="plano" data-nome="Plano de Manutenção" aria-label="Plano de Manutenção"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></a>
+    <a href="#/replay" data-rota="replay" data-nome="Replay" aria-label="Replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 4v4.5h4.5"/><path d="m10 9 5 3-5 3z"/></svg></a>
+    <a href="#/historico" data-rota="historico" data-nome="Histórico" aria-label="Histórico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></a>
+    <a href="#/config" data-rota="config" data-nome="Configurações" aria-label="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></a>
+  </nav>
+
+  <div class="principal">
+    <!-- topo no padrão da Início: marca e planta, busca (Ctrl+K), previsão das 05:00, modelo, tema e usuário -->
+    <header class="topo">
+      <a class="topo-marca" href="#/inicio" aria-label="MaBiYama: início">
+        <span class="topo-selo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+        <span class="nome">MaBiYama<i>.</i></span><span class="planta" id="topo-planta">Planta SP-01</span></a>
+      <button class="botao-busca" id="abrir-busca" type="button" aria-haspopup="dialog" title="Buscar (Ctrl+K)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Buscar máquinas, linhas, telas…</span><kbd>Ctrl K</kbd></button>
+      <div class="previsao" id="previsao">Carregando a previsão…</div>
+      <div class="direita">
+        <span class="selo-modelo" id="selo-modelo">Modelo</span>
+        <button class="topo-icone" id="tema" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+        <a class="avatar" href="#/login" title="Sair"><i>GM</i><span><b>Gestor</b><small>Manutenção · <span id="topo-planta-2">SP-01</span></small></span></a>
+      </div>
+    </header>
+    <div class="titulo-pagina"><h1 id="titulo">Visão Geral</h1><div class="sub" id="subtitulo"></div></div>
+    <main class="conteudo" id="conteudo"><div class="esqueleto" aria-busy="true" aria-label="Carregando"><div class="cartao esq-cartao"><i class="osso esq-linha curta"></i><i class="osso esq-bloco"></i></div></div></main>
+    <footer class="rodape">Desenvolvido por <b>Poli Júnior · Equipe 8</b> para <b>MaBiYama</b></footer>
+  </div>
+</div>
+<div class="dica" id="dica"></div>
+<dialog class="busca" id="busca" aria-labelledby="busca-rotulo">
+  <div class="busca-cab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <label id="busca-rotulo" for="busca-campo" class="visualmente-oculto">Buscar máquina ou tela</label>
+    <input id="busca-campo" type="text" autocomplete="off" spellcheck="false" placeholder="Máquina (M002, 25), linha (L3), modelo ou tela"
+      role="combobox" aria-expanded="true" aria-controls="busca-lista" aria-autocomplete="list">
+    <kbd>Esc</kbd>
+  </div>
+  <div class="busca-titulo" id="busca-titulo-lista"></div>
+  <ul class="busca-lista" id="busca-lista" role="listbox" aria-labelledby="busca-rotulo"></ul>
+  <div class="busca-rodape"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Ctrl K</kbd> buscar de qualquer tela</span></div>
+</dialog>
+
+<script src="./static/js/shim.js?v=6ed6571974"></script>
+<script src="./static/js/base.js?v=6ed6571974"></script>
+<script src="./static/js/decisao.js?v=6ed6571974"></script>
+<script src="./static/js/movimento.js?v=6ed6571974"></script>
+<script src="./static/js/cena3d.js?v=6ed6571974"></script>
+<script src="./static/js/fallback2d.js?v=6ed6571974"></script>
+<script src="./static/js/bomba3d.js?v=6ed6571974"></script>
+<script src="./static/js/fabrica3d.js?v=6ed6571974"></script>
+<script src="./static/js/inicio.js?v=6ed6571974"></script>
+<script src="./static/js/visao.js?v=6ed6571974"></script>
+<script src="./static/js/maquinas.js?v=6ed6571974"></script>
+<script src="./static/js/detalhe.js?v=6ed6571974"></script>
+<script src="./static/js/pecas.js?v=6ed6571974"></script>
+<script src="./static/js/plano.js?v=6ed6571974"></script>
+<script src="./static/js/historico.js?v=6ed6571974"></script>
+<script src="./static/js/diagnostico.js?v=6ed6571974"></script>
+<script src="./static/js/ordens.js?v=6ed6571974"></script>
+<script src="./static/js/replay.js?v=6ed6571974"></script>
+<script src="./static/js/config.js?v=6ed6571974"></script>
+<script src="./static/js/login.js?v=6ed6571974"></script>
+<script src="./static/js/briefing.js?v=6ed6571974"></script>
+<script src="./static/js/tutorial_passos.js?v=6ed6571974"></script>
+<script src="./static/js/tutorial.js?v=6ed6571974"></script>
+<script src="./static/js/app.js?v=6ed6571974"></script>
+<script src="./static/js/demo.js?v=6ed6571974"></script>
+</body>
+</html>
