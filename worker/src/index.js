@@ -2,6 +2,7 @@
    POST /login   {email, senha} -> {ok, token, chave, expira}   token HMAC-SHA256 válido por 8 h
    GET  /sessao  Authorization: Bearer <token> -> {ok, usuario, expira}
    5 senhas erradas seguidas (por e-mail ou por IP) bloqueiam por 1 minuto (KV).
+   Senha errada e bloqueio respondem 200 com ok:false (sem "erro" de rede no console do navegador).
    CORS só para a origem do Pages. Hashes, chave dos dados e segredo do HMAC vêm de secrets. */
 const SESSAO_SEG = 8 * 3600;
 const MAX_ERROS = 5;
@@ -89,7 +90,7 @@ async function login(req, env, origem) {
   const ate = Math.max(...estados.map(e => e.ate || 0));
   if (ate > agora) {
     const seg = Math.ceil((ate - agora) / 1000);
-    return json(env, origem, 429, { ok: false, bloqueado: true, segundos: seg,
+    return json(env, origem, 200, { ok: false, bloqueado: true, segundos: seg,
       erro: `Muitas tentativas erradas. Tente de novo em ${seg} s.` }, { "Retry-After": String(seg) });
   }
 
@@ -110,9 +111,9 @@ async function login(req, env, origem) {
     if (n >= MAX_ERROS) { bloqueou = true; return gravarEstado(env, k, { n: 0, ate: agora + BLOQUEIO_SEG * 1000 }); }
     return gravarEstado(env, k, { n, ate: 0 });
   }));
-  if (bloqueou) return json(env, origem, 429, { ok: false, bloqueado: true, segundos: BLOQUEIO_SEG,
+  if (bloqueou) return json(env, origem, 200, { ok: false, bloqueado: true, segundos: BLOQUEIO_SEG,
     erro: `Muitas tentativas erradas. Tente de novo em ${BLOQUEIO_SEG} s.` }, { "Retry-After": String(BLOQUEIO_SEG) });
-  return json(env, origem, 401, { ok: false, erro: "Usuário ou senha inválidos" });
+  return json(env, origem, 200, { ok: false, erro: "Usuário ou senha inválidos" });
 }
 
 export default {
