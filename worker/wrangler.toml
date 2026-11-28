@@ -1,0 +1,17 @@
+name = "mabiyama-api"
+main = "src/index.js"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+# contador de tentativas de login (plano grátis)
+[[kv_namespaces]]
+binding = "RL"
+id = "78b24c6036644c9c88283896f405da80"
+
+[vars]
+ORIGEM = "https://rodbalaro.github.io"
+
+# Segredos (só via `wrangler secret put`, nunca no repositório):
+#   LOGINS       JSON {"iteracoes": n, "logins": {"<email>": {"sal": b64, "hash": b64}}}  (PBKDF2-SHA256)
+#   CHAVE_DADOS  chave AES-256 dos dados (base64)
+#   SEGREDO_HMAC segredo do token de sessão

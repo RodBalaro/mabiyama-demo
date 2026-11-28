@@ -1,6 +1,6 @@
 /* Versão online (GitHub Pages): carregado depois de todos os scripts do app (antes do DOMContentLoaded).
    Ajusta o app sem mudar os arquivos dele:
-   - login de verdade: o "Entrar" só segue (com a transição do app) se usuário e senha abrem a chave de dados;
+   - login de verdade: o "Entrar" só segue (com a transição do app) se o Worker mabiyama-api aceita usuário e senha;
    - sem login, o app não pede dados (config, premissas, prévia da planta 3D);
    - Configurações: envio de bases, rodar/retreinar o modelo, dia da previsão e salvar custos ficam desabilitados,
      com o aviso da demonstração. Os limiares de risco continuam editáveis, só nesta aba do navegador. */
@@ -43,9 +43,9 @@
       const botao = form.querySelector('button[type="submit"]');
       botao.disabled = true;
       erro.textContent = "";
-      const ok = await D.entrar(form.elements.email.value, form.elements.senha.value);
-      if (!ok) {
-        erro.textContent = "Usuário ou senha inválidos";
+      const res = await D.entrar(form.elements.email.value, form.elements.senha.value);
+      if (!res.ok) {
+        erro.textContent = res.erro || "Usuário ou senha inválidos";
         botao.disabled = false; ocupado = false;
         form.elements.senha.select();
         return;

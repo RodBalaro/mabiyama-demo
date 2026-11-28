@@ -9,8 +9,8 @@ O que faz:
    <meta name="robots" content="noindex">.
 2. Chama no app todos os GET que o front usa e grava cada resposta em d/<nome>.txt, criptografada com AES-256-GCM
    (chave de dados aleatória; o nome do arquivo entra como dado associado). O conteúdo é base64(iv || cifra).
-3. Gera logins.json: para cada login, sal próprio e a chave de dados embrulhada (AES-GCM) por uma chave derivada da
-   senha com PBKDF2-SHA256 (310 mil iterações). Nunca a senha.
+3. O login é do Worker mabiyama-api (pasta worker/): hashes, chave de dados e segredo do token ficam só em secrets
+   do Cloudflare, enviados por worker/gerar_secrets.py. Nada de login vai para o repositório (sem logins.json).
 
 Senhas e chave de dados ficam em C:\\projetos\\logins_mabiyama.txt, FORA desta pasta (não vai para o git). Se o
 arquivo já existe, ele é reaproveitado (mesmas senhas); apague-o para gerar senhas novas.
@@ -147,20 +147,6 @@ def ler_ou_criar_segredos():
     return chave, senhas
 
 
-def gerar_logins(chave, senhas):
-    logins = []
-    for usuario, senha in senhas.items():
-        sal = os.urandom(16)
-        kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=sal, iterations=ITERACOES)
-        kek = AESGCM(kdf.derive(senha.encode()))
-        iv = os.urandom(12)
-        embrulhada = iv + kek.encrypt(iv, chave, usuario.encode())
-        logins.append({"usuario": usuario, "sal": base64.b64encode(sal).decode(),
-                       "chave": base64.b64encode(embrulhada).decode()})
-    (AQUI / "logins.json").write_text(json.dumps({"iteracoes": ITERACOES, "logins": logins}, indent=1) + "\n",
-                                      encoding="utf-8")
-
-
 if __name__ == "__main__":
     if ARQ_LOGINS.resolve().is_relative_to(AQUI):
         sys.exit("O arquivo de logins não pode ficar dentro de mabiyama-pages.")
@@ -168,6 +154,5 @@ if __name__ == "__main__":
     if "--so-front" in sys.argv:
         sys.exit(f"Front copiado de {FRONT}.")
     chave, senhas = ler_ou_criar_segredos()
-    gerar_logins(chave, senhas)
     resumo, n, total, seg = exportar_dados(chave)
     print(f"Dia exportado: {resumo['hoje']} · {n} respostas · {total / 1048576:.2f} MB de dados · {seg:.1f} s")

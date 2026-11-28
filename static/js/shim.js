@@ -1,6 +1,6 @@
 /* Versão online (GitHub Pages): carregado antes de todos os scripts do app.
    - Intercepta fetch("/api/...") e devolve o JSON exportado por exportar.py (d/<nome>.txt), descriptografado na hora
-     com AES-GCM (WebCrypto) e a chave de dados guardada em sessionStorage pelo login.
+     com AES-GCM (WebCrypto) e a chave de dados que o login (Worker mabiyama-api) guarda em sessionStorage.
    - Sem login, só a tela de login abre: qualquer outra rota volta para #/login.
    - POST: /api/config (limiares) fica só nesta aba (sessionStorage); o resto responde com o aviso da demonstração. */
 (function () {
@@ -67,34 +67,39 @@
     return fetchOriginal(entrada, opcoes);
   };
 
-  // ---------------------------------------------------------------- login
-  let logins = null;
+  // ---------------------------------------------------------------- login (backend: Cloudflare Worker mabiyama-api)
+  // o Worker confere a senha (hash PBKDF2 em secret), controla as tentativas e devolve a chave dos dados e um token
+  // de sessão assinado (8 h). A chave fica só nesta aba (sessionStorage) e some ao sair ou quando o token vence.
+  const API_LOGIN = "https://mabiyama-api.rodrigo-balaro.workers.dev";
+  const SS_TOKEN = "mb-demo-token", SS_EXPIRA = "mb-demo-expira";
   async function entrar(usuario, senha) {
     usuario = String(usuario || "").trim().toLowerCase();
+    let r, d;
     try {
-      if (!logins) logins = fetchOriginal("logins.json", { cache: "no-cache" }).then(r => r.json());
-      const l = await logins;
-      const item = l.logins.find(x => x.usuario === usuario);
-      const base = await crypto.subtle.importKey("raw", te.encode(String(senha || "")), "PBKDF2", false, ["deriveKey"]);
-      const kek = await crypto.subtle.deriveKey(
-        { name: "PBKDF2", hash: "SHA-256", salt: item ? deB64(item.sal) : new Uint8Array(16), iterations: l.iteracoes },
-        base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-      if (!item) return false;
-      const emb = deB64(item.chave);
-      const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: emb.slice(0, 12), additionalData: te.encode(usuario) }, kek, emb.slice(12));
-      sessionStorage.setItem(SS_CHAVE, paraB64(raw));
-      chave = null; indice = null;
-      return true;
+      r = await fetchOriginal(API_LOGIN + "/login", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: usuario, senha: String(senha || "") }), cache: "no-store" });
+      d = await r.json();
     } catch (e) {
-      return false;   // senha errada: a decifragem falha (OperationError)
+      return { ok: false, erro: "Não foi possível falar com o servidor de login. Verifique a internet e tente de novo." };
     }
+    if (!r.ok || !d.ok || !d.chave) return { ok: false, erro: d.erro || "Usuário ou senha inválidos" };
+    try {
+      sessionStorage.setItem(SS_CHAVE, d.chave);
+      sessionStorage.setItem(SS_TOKEN, d.token);
+      sessionStorage.setItem(SS_EXPIRA, String(d.expira));
+    } catch (e) {
+      return { ok: false, erro: "O navegador bloqueou o armazenamento da sessão." };
+    }
+    chave = null; indice = null;
+    return { ok: true };
   }
   function sair() {
-    try { sessionStorage.removeItem(SS_CHAVE); sessionStorage.removeItem(SS_CONFIG); } catch (e) { /* nada */ }
+    try { [SS_CHAVE, SS_CONFIG, SS_TOKEN, SS_EXPIRA].forEach(k => sessionStorage.removeItem(k)); } catch (e) { /* nada */ }
     chave = null; indice = null;
   }
 
   // ---------------------------------------------------------------- rotas protegidas
+  if (aberto() && !(Number(ler(SS_EXPIRA)) > Date.now() / 1000)) sair();
   const rota = () => (location.hash.replace(/^#\/?/, "") || "login").split("/")[0];
   if (!aberto() && rota() !== "login") history.replaceState(null, "", location.pathname + location.search + "#/login");
   // registrado antes do roteador do app (app.js): barra a troca de tela sem login; "Sair" (#/login) apaga a chave

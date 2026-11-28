@@ -4,3 +4,8 @@
 *.parquet
 logins_*.txt
 __pycache__/
+logins.json
+worker/node_modules/
+worker/.wrangler/
+.dev.vars
+*.secrets.json
